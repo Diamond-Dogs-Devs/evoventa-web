@@ -3,6 +3,8 @@
  * same everywhere. Locale is es-MX; currency is MXN.
  *
  * formatMoney(10500)        → "$10,500.00"
+ * formatMoney(0)            → "$0.00"
+ * formatMoney(null | "abc") → "—" (unavailable, never shown as $0.00)
  * formatNumber(1234.5)      → "1,234.50"
  * formatDate(iso)           → "14 nov 2026"
  * formatDate(iso, "long")   → "14 de noviembre de 2026"
@@ -40,14 +42,31 @@ const toNumber = (value: NumberLike) => {
   return Number.isFinite(n) ? n : 0;
 };
 
+/**
+ * Strict parse for amounts: an explicit 0 (or "0.00") is a real zero, while
+ * missing, empty or non-numeric values are null (unavailable).
+ */
+export const parseAmount = (value: NumberLike): number | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string" && value.trim() === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** True when `value` is a usable amount (including an explicit 0). */
+export const isValidAmount = (value: NumberLike) => parseAmount(value) !== null;
+
 const toDate = (value: DateLike) => {
   if (value === null || value === undefined || value === "") return null;
   const d = value instanceof Date ? value : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
-export const formatMoney = (value: NumberLike) =>
-  moneyFormatter.format(toNumber(value));
+/** Missing or invalid amounts show as "—" instead of a misleading $0.00. */
+export const formatMoney = (value: NumberLike) => {
+  const n = parseAmount(value);
+  return n === null ? "—" : moneyFormatter.format(n);
+};
 
 /** Plain number with thousands separators and a fixed number of decimals. */
 export const formatNumber = (value: NumberLike, decimals = 2) => {

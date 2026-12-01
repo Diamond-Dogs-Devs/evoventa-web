@@ -10,7 +10,12 @@ import {
 } from "@heroicons/react/24/outline";
 import type { CartItemI, ClientI } from "../types/sales.types";
 import { PrintableReceipt } from "@/shared/components/PrintableReceipt";
-import { formatDate, formatMoney, formatTime } from "@/shared/utils/format";
+import {
+  formatDate,
+  formatMoney,
+  formatTime,
+  isValidAmount,
+} from "@/shared/utils/format";
 
 interface Props {
   cartItems: CartItemI[];
@@ -150,7 +155,7 @@ export function CheckoutScreen({
             size="md"
             className="flex-1 justify-center gap-2"
             onClick={handlePrint}
-            disabled={busy}
+            disabled={busy || !isValidAmount(total)}
           >
             <PrinterIcon className="h-4 w-4" />
             Imprimir recibo

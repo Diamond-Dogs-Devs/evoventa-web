@@ -61,6 +61,8 @@ export function OrderDetailsModal({ order, close }: OrderDetailsModalProps) {
     loading,
     error,
     isQuotation,
+    isCancelled,
+    canConvertToSale,
     canPrintReceipt,
     pendingAction,
     setPendingAction,
@@ -264,6 +266,12 @@ export function OrderDetailsModal({ order, close }: OrderDetailsModalProps) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {isQuotation && isCancelled && (
+            <p className="mr-auto text-xs text-gray-500">
+              Reactiva la cotización cambiando su estatus para poder
+              convertirla en venta.
+            </p>
+          )}
           {canPrintReceipt && (
             <Button
               type="button"
@@ -283,6 +291,12 @@ export function OrderDetailsModal({ order, close }: OrderDetailsModalProps) {
               variant="border"
               color="primary"
               onClick={() => setPendingAction("convert")}
+              disabled={!canConvertToSale}
+              title={
+                canConvertToSale
+                  ? undefined
+                  : "Reactiva la cotización para convertirla en venta"
+              }
             >
               Convertir en venta
             </Button>

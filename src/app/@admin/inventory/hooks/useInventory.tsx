@@ -82,7 +82,7 @@ export const useInventory = (selectedInventoryId?: number) => {
   );
 
   const barcodeKey = barcodeSearch
-    ? `/products?search=${barcodeSearch}`
+    ? `/products?${new URLSearchParams({ search: barcodeSearch })}`
     : null;
   const { data: barcodeData, loading: barcodeLoading } = useCustomSWR<{
     data: ProductI[];

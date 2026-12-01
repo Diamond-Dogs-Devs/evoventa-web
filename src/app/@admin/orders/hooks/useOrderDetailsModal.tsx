@@ -3,7 +3,7 @@ import { mutate } from "swr";
 import { ToastContent } from "@/shared/ui";
 import { useCustomMutation } from "@/shared/api";
 import { useToast } from "@/shared/overlay-manager";
-import { formatDateTime } from "@/shared/utils/format";
+import { formatDateTime, isValidAmount } from "@/shared/utils/format";
 import { OrderI, PendingActionT } from "../types/order.types";
 import { EditableOrderStatusT, getOrderStatusConfig } from "../utils";
 import { useOrderDetails } from "./useOrderDetails";
@@ -20,8 +20,13 @@ export const useOrderDetailsModal = (order: OrderI, close: () => void) => {
   const { items, loading, error } = useOrderDetails(order.id);
   const isQuotation = order.type === "QUOTATION";
   const isCancelled = currentStatus === "CANCELLED";
-  // Receipts are only for active sales; quotations aren't a sale yet.
-  const canPrintReceipt = order.type === "ORDER" && !isCancelled;
+  // Receipts are only for active sales with a valid total; quotations aren't
+  // a sale yet.
+  // Business rule: a cancelled quotation must be reactivated (status changed
+  // back from CANCELLED) before converting it. The API enforces it too.
+  const canConvertToSale = isQuotation && !isCancelled;
+  const canPrintReceipt =
+    order.type === "ORDER" && !isCancelled && isValidAmount(order.totalAmount);
   const [pendingAction, setPendingAction] = useState<PendingActionT | null>(
     null,
   );
@@ -77,6 +82,7 @@ export const useOrderDetailsModal = (order: OrderI, close: () => void) => {
   };
 
   const handleConvertToSale = async () => {
+    if (!canConvertToSale) return;
     try {
       await patch(`/orders/type/${order.id}`, { type: "ORDER" });
     } catch {
@@ -112,6 +118,8 @@ export const useOrderDetailsModal = (order: OrderI, close: () => void) => {
     loading,
     error,
     isQuotation,
+    isCancelled,
+    canConvertToSale,
     canPrintReceipt,
     pendingAction,
     setPendingAction,

@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { formatDate, formatMoney, formatTime } from "@/shared/utils/format";
+import {
+  formatDate,
+  formatMoney,
+  formatTime,
+  isValidAmount,
+} from "@/shared/utils/format";
 
 export interface ReceiptItem {
   name: string;
@@ -44,7 +49,8 @@ export function PrintableReceipt({
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  // Never print a ticket whose total is missing or invalid.
+  if (!mounted || !isValidAmount(total)) return null;
 
   const dateStr = formatDate(date, "long");
   const timeStr = formatTime(date);
