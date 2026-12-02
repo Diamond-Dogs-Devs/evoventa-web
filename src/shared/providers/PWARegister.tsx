@@ -110,7 +110,7 @@ export function PWARegister() {
   if (!installPrompt) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 w-[min(92vw,360px)] rounded-2xl border border-slate-700/60 bg-[linear-gradient(135deg,#0f172a_0%,#1e293b_100%)] p-4 text-slate-50 shadow-[0_18px_40px_rgba(15,23,42,0.35)] backdrop-blur-sm">
+    <div className="fixed bottom-[calc(1.25rem+var(--mobile-dock-height))] right-5 z-50 w-[min(92vw,360px)] rounded-2xl border border-slate-700/60 bg-[linear-gradient(135deg,#0f172a_0%,#1e293b_100%)] p-4 text-slate-50 shadow-[0_18px_40px_rgba(15,23,42,0.35)] backdrop-blur-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-300">
