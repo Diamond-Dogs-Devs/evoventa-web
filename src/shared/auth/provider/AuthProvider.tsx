@@ -60,6 +60,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (isOuted) {
       localStorage.removeItem("user");
       localStorage.removeItem("token");
+      try {
+        sessionStorage.clear();
+      } catch {
+        
+      }
       setUser(null);
       push("/");
       refresh();
