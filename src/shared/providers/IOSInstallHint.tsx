@@ -50,7 +50,7 @@ export function IOSInstallHint() {
     <div
       role="dialog"
       aria-labelledby="ios-install-title"
-      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-2xl border border-slate-700/60 bg-[linear-gradient(135deg,#0f172a_0%,#1e293b_100%)] p-4 text-slate-50 shadow-[0_18px_40px_rgba(15,23,42,0.35)]"
+      className="fixed inset-x-4 bottom-[calc(1rem+var(--mobile-dock-height))] z-50 mx-auto max-w-sm rounded-2xl border border-slate-700/60 bg-[linear-gradient(135deg,#0f172a_0%,#1e293b_100%)] p-4 text-slate-50 shadow-[0_18px_40px_rgba(15,23,42,0.35)]"
     >
       <div className="flex items-start justify-between gap-3">
         <div>

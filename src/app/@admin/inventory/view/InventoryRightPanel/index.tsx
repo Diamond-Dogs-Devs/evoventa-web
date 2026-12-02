@@ -9,6 +9,9 @@ import { InventoryRightPanelProps } from "./types";
 import { InventoryProductCard } from "../../components";
 import { useInventaryActions } from "./hooks/useInventaryActions";
 
+/** The "md" button padding (py-3 px-7) is too big on phones; shrink it there. */
+const COMPACT_ON_MOBILE = "!py-2 !px-3 sm:!py-3 sm:!px-7";
+
 export function InventoryRightPanel({
   selectedInventory,
   inventoryProducts,
@@ -32,7 +35,7 @@ export function InventoryRightPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Heading variant="sectionHeadingCard">
             {selectedInventory.name}
@@ -43,13 +46,13 @@ export function InventoryRightPanel({
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="border"
             size="md"
             color="secondary"
-            className="gap-2"
+            className={`gap-2 ${COMPACT_ON_MOBILE}`}
             onClick={() =>
               router.push(
                 `/inventory/sales?inventoryId=${selectedInventory.id}`
@@ -64,6 +67,7 @@ export function InventoryRightPanel({
             variant="border"
             size="md"
             color="primary"
+            className={COMPACT_ON_MOBILE}
             onClick={handleOpenAddProduct}
             disabled={productMutationLoading || allProducts.length === 0}
           >
@@ -102,6 +106,7 @@ export function InventoryRightPanel({
             variant="border"
             size="md"
             color="primary"
+            className={COMPACT_ON_MOBILE}
             onClick={handleOpenAddProduct}
             disabled={allProducts.length === 0}
           >
