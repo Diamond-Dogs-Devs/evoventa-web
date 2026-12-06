@@ -129,7 +129,7 @@ export function Layout(props: LayoutProps) {
       </div>
 
       {/* Leaves room so the dock never covers the end of the page. */}
-      <div className="pb-(--mobile-dock-height)">{children}</div>
+      <div className="pb-[var(--mobile-dock-height)]">{children}</div>
 
       {/* Mobile: bottom dock */}
       <nav

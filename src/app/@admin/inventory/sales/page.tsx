@@ -94,7 +94,7 @@ export default function SalesPage() {
   );
 
   const mobileCartButton = (
-    <div className="lg:hidden fixed bottom-(--mobile-dock-height) left-0 right-0 z-30 bg-white border-t border-gray-200 px-4 py-3 shadow-lg">
+    <div className="lg:hidden fixed bottom-[var(--mobile-dock-height)] left-0 right-0 z-30 bg-white border-t border-gray-200 px-4 py-3 shadow-lg">
       <Button
         type="button"
         variant="fill"
