@@ -6,6 +6,10 @@ import { Button, Heading, SelectFormik } from "@/shared/ui";
 import { SearchInput } from "@/shared/components/SearchInput";
 import { useSales } from "../hooks/useSales";
 import { ProductCard } from "./ProductCard";
+import {
+  PredictiveSelect,
+  PredictiveSelectOption,
+} from "@/shared/ui/src/lib/atoms/PredictiveSelect";
 
 interface ProductGridProps {
   inventories: ReturnType<typeof useSales>["inventories"];
@@ -18,6 +22,7 @@ interface ProductGridProps {
   setSearch: (v: string) => void;
   cartQuantityMap: ReturnType<typeof useSales>["cartQuantityMap"];
   addToCart: ReturnType<typeof useSales>["addToCart"];
+  allProductsOptions: PredictiveSelectOption[];
 }
 
 export function ProductGrid({
@@ -30,6 +35,7 @@ export function ProductGrid({
   setSearch,
   cartQuantityMap,
   addToCart,
+  allProductsOptions,
 }: ProductGridProps) {
   return (
     <Formik
@@ -46,7 +52,7 @@ export function ProductGrid({
       {({ values, setValues }) => {
         const filteredProducts = values.status
           ? inventoryProducts.filter(
-              (ip) => ip.product?.status === values.status,
+              (ip) => ip.product?.status === values.status
             )
           : inventoryProducts;
 
@@ -63,7 +69,7 @@ export function ProductGrid({
                     }))}
                     onChange={(e) => {
                       const inv = inventories.find(
-                        (i) => String(i.id) === e.target.value,
+                        (i) => String(i.id) === e.target.value
                       );
                       if (inv) changeInventory(inv);
                     }}
@@ -84,11 +90,10 @@ export function ProductGrid({
               </div>
 
               <div className="flex-1">
-                <SearchInput
-                  value={search}
-                  onChange={setSearch}
+                <PredictiveSelect
                   placeholder="Buscar por nombre, marca o código"
-                  className="sm:!w-full"
+                  options={allProductsOptions}
+                  onChange={(e) => setSearch(e)}
                 />
               </div>
             </div>
@@ -113,12 +118,15 @@ export function ProductGrid({
               ) : filteredProducts.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center py-16">
                   <MagnifyingGlassIcon className="h-12 w-12 text-gray-300 mb-3" />
-                  <Heading variant="body" className="!text-gray-500 font-medium">
+                  <Heading
+                    variant="body"
+                    className="!text-gray-500 font-medium"
+                  >
                     {search || values.status
                       ? "No se encontraron productos"
                       : !activeInventory
-                        ? "No hay inventarios disponibles"
-                        : "Este inventario no tiene productos"}
+                      ? "No hay inventarios disponibles"
+                      : "Este inventario no tiene productos"}
                   </Heading>
                   {(search || values.status) && (
                     <Button

@@ -17,10 +17,11 @@ import {
   CartItemI,
 } from "../types/sales.types";
 import { loadCartDraft, saveCartDraft } from "../utils/cartDraft";
+import { PredictiveSelectOption } from "@/shared/ui/src/lib/atoms/PredictiveSelect";
 
 export const useSales = (
   initialInventoryId?: string | null,
-  onOrderSuccess?: () => void,
+  onOrderSuccess?: () => void
 ) => {
   const { open: openToast } = useToast();
   const { open: openModal, close: closeModal } = useModal();
@@ -29,8 +30,9 @@ export const useSales = (
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [cartItems, setCartItems] = useState<CartItemI[]>([]);
   const [selectedClient, setSelectedClient] = useState<ClientI | null>(null);
-  const [selectedInventory, setSelectedInventory] =
-    useState<InventoryI | null>(null);
+  const [selectedInventory, setSelectedInventory] = useState<InventoryI | null>(
+    null
+  );
 
   // Restore the sale in progress after leaving Ventas (see utils/cartDraft).
   // Done after mount, not in the useState initializers, so the server render
@@ -45,7 +47,27 @@ export const useSales = (
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setCartItems(draft.cartItems);
       setSelectedClient(draft.selectedClient);
-      if (draft.selectedInventory) setSelectedInventory(draft.selectedInventory);
+      if (draft.selectedInventory)
+        setSelectedInventory(draft.selectedInventory);
+      needsReconcile.current = draft.cartItems.length > 0;
+    }
+    setDraftReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    saveCartDraft({ cartItems, selectedClient, selectedInventory });
+  }, [draftReady, cartItems, selectedClient, selectedInventory]);
+
+  useEffect(() => {
+    const draft = loadCartDraft();
+    if (draft) {
+      // One-time read of external storage on mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCartItems(draft.cartItems);
+      setSelectedClient(draft.selectedClient);
+      if (draft.selectedInventory)
+        setSelectedInventory(draft.selectedInventory);
       needsReconcile.current = draft.cartItems.length > 0;
     }
     setDraftReady(true);
@@ -71,15 +93,16 @@ export const useSales = (
     setDebouncedSearch("");
   }, []);
 
-  const { data: inventoriesData, loading: inventoriesLoading } =
-    useCustomSWR<{ data: InventoryI[] }>("/inventory", fetcher, {
-      revalidateOnFocus: false,
-      shouldRetryOnError: false,
-    });
+  const { data: inventoriesData, loading: inventoriesLoading } = useCustomSWR<{
+    data: InventoryI[];
+  }>("/inventory", fetcher, {
+    revalidateOnFocus: false,
+    shouldRetryOnError: false,
+  });
 
   const inventories = useMemo<InventoryI[]>(
     () => inventoriesData?.data ?? [],
-    [inventoriesData],
+    [inventoriesData]
   );
 
   const activeInventory =
@@ -93,7 +116,10 @@ export const useSales = (
     : null;
 
   const searchKey = debouncedSearch
-    ? `/products?${new URLSearchParams({ search: debouncedSearch, limit: "15" })}`
+    ? `/products?${new URLSearchParams({
+        search: debouncedSearch,
+        limit: "15",
+      })}`
     : null;
 
   const { data: searchData, loading: searchLoading } = useCustomSWR<{
@@ -121,19 +147,19 @@ export const useSales = (
             ),
           });
         },
-      },
+      }
     );
 
   const { data: allProductsData } = useCustomSWR<{ data: ProductI[] }>(
     "/products?limit=100",
     fetcher,
-    { revalidateOnFocus: false, shouldRetryOnError: false },
+    { revalidateOnFocus: false, shouldRetryOnError: false }
   );
 
   const { data: clientsData } = useCustomSWR<{ data: ClientI[] }>(
     "/clients?page=1&limit=100",
     fetcher,
-    { revalidateOnFocus: false, shouldRetryOnError: false },
+    { revalidateOnFocus: false, shouldRetryOnError: false }
   );
 
   const clients: ClientI[] = clientsData?.data ?? [];
@@ -168,6 +194,14 @@ export const useSales = (
     },
   });
 
+  const allProductsOptions: PredictiveSelectOption[] = useMemo(() => {
+    const productsM: ProductI[] = allProductsData?.data ?? [];
+    return productsM.map((inv) => ({
+      value: String(inv.id),
+      label: inv.name,
+    }));
+  }, [allProductsData]);
+
   const productMap = useMemo<Record<string, ProductI>>(() => {
     const products: ProductI[] = allProductsData?.data ?? [];
     return Object.fromEntries(products.map((p) => [String(p.id), p]));
@@ -183,14 +217,14 @@ export const useSales = (
         ...item,
         product: productMap[String(item.productId)] ?? item.product,
       })),
-    [rawInventoryProducts, productMap],
+    [rawInventoryProducts, productMap]
   );
 
   const inventoryProducts: InventoryProductI[] = useMemo(() => {
     if (!debouncedSearch) return enrichedInventoryProducts;
     const matchingIds = new Set((searchData?.data ?? []).map((p) => p.id));
     return enrichedInventoryProducts.filter((ip) =>
-      matchingIds.has(ip.productId),
+      matchingIds.has(ip.productId)
     );
   }, [enrichedInventoryProducts, debouncedSearch, searchData]);
 
@@ -202,7 +236,7 @@ export const useSales = (
     if (!inventoryProductsData) return;
     needsReconcile.current = false;
     const fresh = new Map(
-      enrichedInventoryProducts.map((ip) => [ip.productId, ip]),
+      enrichedInventoryProducts.map((ip) => [ip.productId, ip])
     );
     // One-time sync of the restored draft with fresh server data.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -211,23 +245,30 @@ export const useSales = (
         const ip = fresh.get(item.inventoryProduct.productId);
         if (!ip || ip.quantity <= 0) return [];
         return [
-          { inventoryProduct: ip, quantity: Math.min(item.quantity, ip.quantity) },
+          {
+            inventoryProduct: ip,
+            quantity: Math.min(item.quantity, ip.quantity),
+          },
         ];
-      }),
+      })
     );
-  }, [enrichedInventoryProducts, inventoryProductsData, inventoryProductsLoading]);
+  }, [
+    enrichedInventoryProducts,
+    inventoryProductsData,
+    inventoryProductsLoading,
+  ]);
 
   const addToCart = useCallback((ip: InventoryProductI) => {
     setCartItems((prev) => {
       const existing = prev.find(
-        (item) => item.inventoryProduct.productId === ip.productId,
+        (item) => item.inventoryProduct.productId === ip.productId
       );
       if (existing) {
         if (existing.quantity >= ip.quantity) return prev;
         return prev.map((item) =>
           item.inventoryProduct.productId === ip.productId
             ? { ...item, quantity: item.quantity + 1 }
-            : item,
+            : item
         );
       }
       return [...prev, { inventoryProduct: ip, quantity: 1 }];
@@ -236,7 +277,7 @@ export const useSales = (
 
   const removeFromCart = useCallback((productId: number) => {
     setCartItems((prev) =>
-      prev.filter((item) => item.inventoryProduct.productId !== productId),
+      prev.filter((item) => item.inventoryProduct.productId !== productId)
     );
   }, []);
 
@@ -250,11 +291,11 @@ export const useSales = (
         prev.map((item) =>
           item.inventoryProduct.productId === productId
             ? { ...item, quantity }
-            : item,
-        ),
+            : item
+        )
       );
     },
-    [removeFromCart],
+    [removeFromCart]
   );
 
   const cartQuantityMap = useMemo(
@@ -263,9 +304,9 @@ export const useSales = (
         cartItems.map((item) => [
           item.inventoryProduct.productId,
           item.quantity,
-        ]),
+        ])
       ),
-    [cartItems],
+    [cartItems]
   );
 
   const total = useMemo(
@@ -273,9 +314,9 @@ export const useSales = (
       cartItems.reduce(
         (sum, item) =>
           sum + (item.inventoryProduct.product?.salePrice ?? 0) * item.quantity,
-        0,
+        0
       ),
-    [cartItems],
+    [cartItems]
   );
 
   const [barcodeSearch, setBarcodeSearch] = useState<string | null>(null);
@@ -292,9 +333,7 @@ export const useSales = (
 
   const barcodeProduct: ProductI | null = useMemo(() => {
     if (!barcodeSearch) return null;
-    return (
-      barcodeData?.data?.find((p) => p.barcode === barcodeSearch) ?? null
-    );
+    return barcodeData?.data?.find((p) => p.barcode === barcodeSearch) ?? null;
   }, [barcodeData, barcodeSearch]);
 
   useEffect(() => {
@@ -303,7 +342,7 @@ export const useSales = (
     if (!barcodeProduct) {
       openModal(
         <ProductNotFoundModal term={barcodeSearch} close={closeModal} />,
-        { title: "Producto no encontrado", size: "xsmall", fullHeight: false },
+        { title: "Producto no encontrado", size: "xsmall", fullHeight: false }
       );
       // Consumes the one-shot barcode scan event; not synchronizing derived state.
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -312,7 +351,7 @@ export const useSales = (
     }
 
     const inventoryItem = enrichedInventoryProducts.find(
-      (ip) => ip.productId === barcodeProduct.id,
+      (ip) => ip.productId === barcodeProduct.id
     );
 
     if (!inventoryItem) {
@@ -327,7 +366,7 @@ export const useSales = (
             title: "Producto no disponible",
             size: "xsmall",
             fullHeight: false,
-          },
+          }
         );
       }
       setBarcodeSearch(null);
@@ -365,7 +404,11 @@ export const useSales = (
     mutateKey: "/orders",
   });
 
-  const showToast = (type: "success" | "error", title: string, subtitle: string) =>
+  const showToast = (
+    type: "success" | "error",
+    title: string,
+    subtitle: string
+  ) =>
     openToast({
       type,
       content: <ToastContent title={title} subtitle={subtitle} />,
@@ -399,7 +442,7 @@ export const useSales = (
       showToast(
         "error",
         "Cotización incompleta",
-        `Se creó la orden ${order.orderNumber}, pero quedó como venta. Revísala en Órdenes.`,
+        `Se creó la orden ${order.orderNumber}, pero quedó como venta. Revísala en Órdenes.`
       );
       // The order exists: clear the cart so it isn't submitted twice.
       resetSale();
@@ -433,5 +476,6 @@ export const useSales = (
     handleCreateOrder,
     quotationLoading,
     handleCreateQuotation,
+    allProductsOptions,
   };
 };

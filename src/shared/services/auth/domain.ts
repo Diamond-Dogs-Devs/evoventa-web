@@ -1,4 +1,4 @@
-import { AxiosResponse } from "axios";
+export const INVALID_CREDENTIALS_MESSAGE = "Invalid credentials";
 
 type AuthRequestError = {
   message: string;
@@ -22,16 +22,26 @@ type AuthRequestSuccess = {
   exp: number;
 };
 
-export type AuthLoginSuccess = {
+type ActiveLogin = {
   user: AuthRequestSuccess;
   token: string;
+  requiresBusinessRegistration?: false;
 };
+
+export type AuthLoginSuccess =
+  | ActiveLogin
+  | { requiresBusinessRegistration: true; token: string };
+
+export type NextLoginSuccess =
+  | ActiveLogin
+  | { requiresBusinessRegistration: true };
 
 export type AuthRequest = AuthRequestSuccess | AuthRequestError;
 
 export interface IAuthController {
   validSesionUser(token: string): Promise<AuthRequest>;
+  verifyBusinessRegistration(token: string): Promise<void>;
   loginUser(email: string, password: string): Promise<AuthLoginSuccess>;
   logoutUser(): Promise<void>;
-  loginWithNextApi(email: string, password: string): Promise<AuthLoginSuccess>;
+  loginWithNextApi(email: string, password: string): Promise<NextLoginSuccess>;
 }

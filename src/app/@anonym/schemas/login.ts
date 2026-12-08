@@ -1,10 +1,16 @@
-import * as Yup from 'yup';
+import * as Yup from "yup";
 
-export const loginSchema = Yup.object().shape({
+export const loginSchema = Yup.object({
   email: Yup.string()
-    .required('El email es requerido')
-    .email('Debe ser un email válido')
-    .trim(),
+    .trim()
+    .required("Ingresa tu correo electrónico")
+    .email("Ingresa un correo electrónico válido"),
 
-  password: Yup.string().required('La contraseña es requerida').trim(),
+  password: Yup.string()
+    .strict()
+    .required("Ingresa tu contraseña")
+    .matches(/\S/, {
+      message: "Ingresa tu contraseña",
+      excludeEmptyString: true,
+    }),
 });

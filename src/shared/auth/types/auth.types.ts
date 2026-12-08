@@ -25,7 +25,7 @@ export interface AuthContextType {
   user: User | null;
   role?: string;
   isLoading: boolean;
-  login: (values: LoginValues) => void;
+  login: (values: LoginValues) => Promise<void>;
   logout: () => void;
 }
 

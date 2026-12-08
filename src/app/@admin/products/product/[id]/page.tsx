@@ -1,6 +1,6 @@
 // src/app/product/[id]/page.tsx
 interface ProductPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
