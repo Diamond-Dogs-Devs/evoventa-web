@@ -2,7 +2,8 @@
 
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { Formik, Form } from "formik";
-import { Button, Heading, SelectFormik, InputFormik } from "@/shared/ui";
+import { Button, Heading, SelectFormik } from "@/shared/ui";
+import { SearchInput } from "@/shared/components/SearchInput";
 import { useSales } from "../hooks/useSales";
 import { ProductCard } from "./ProductCard";
 import {

@@ -11,6 +11,7 @@ import {
 import { useSales } from "./hooks";
 import { CartPanel, ProductGrid, CheckoutScreen } from "./components";
 import Page from "@/shared/components/Page";
+import { formatMoney } from "@/shared/utils/format";
 
 const appConfig = {
   title: "Nueva Venta",
@@ -94,7 +95,7 @@ export default function SalesPage() {
   );
 
   const mobileCartButton = (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-4 py-3 shadow-lg">
+    <div className="lg:hidden fixed bottom-[var(--mobile-dock-height)] left-0 right-0 z-30 bg-white border-t border-gray-200 px-4 py-3 shadow-lg">
       <Button
         type="button"
         variant="fill"
@@ -128,7 +129,7 @@ export default function SalesPage() {
             variant="body"
             className="font-bold text-lg !text-title-light"
           >
-            ${total.toFixed(2)}
+            {formatMoney(total)}
           </Heading>
           <ChevronRightIcon className="h-5 w-5" />
         </div>

@@ -7,7 +7,7 @@ import { ToastContent } from "@/shared/ui";
 import { useModal } from "@/shared/providers";
 
 import { useGlobalBarcodeScan } from "@/shared/hooks/useGlobalBarcodeScan";
-import { ProductNotFoundModal } from "../components/ProductNotFoundModal";
+import { ProductNotFoundModal } from "../../components/productNotFoundModal";
 import { ProductNotInInventoryModal } from "../components/ProductNotInInventoryModal";
 import {
   InventoryI,
@@ -16,6 +16,7 @@ import {
   ClientI,
   CartItemI,
 } from "../types/sales.types";
+import { loadCartDraft, saveCartDraft } from "../utils/cartDraft";
 import { PredictiveSelectOption } from "@/shared/ui/src/lib/atoms/PredictiveSelect";
 
 export const useSales = (
@@ -32,6 +33,50 @@ export const useSales = (
   const [selectedInventory, setSelectedInventory] = useState<InventoryI | null>(
     null
   );
+
+  // Restore the sale in progress after leaving Ventas (see utils/cartDraft).
+  // Done after mount, not in the useState initializers, so the server render
+  // and the first client render match.
+  const [draftReady, setDraftReady] = useState(false);
+  const needsReconcile = useRef(false);
+
+  useEffect(() => {
+    const draft = loadCartDraft();
+    if (draft) {
+      // One-time read of external storage on mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCartItems(draft.cartItems);
+      setSelectedClient(draft.selectedClient);
+      if (draft.selectedInventory)
+        setSelectedInventory(draft.selectedInventory);
+      needsReconcile.current = draft.cartItems.length > 0;
+    }
+    setDraftReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    saveCartDraft({ cartItems, selectedClient, selectedInventory });
+  }, [draftReady, cartItems, selectedClient, selectedInventory]);
+
+  useEffect(() => {
+    const draft = loadCartDraft();
+    if (draft) {
+      // One-time read of external storage on mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCartItems(draft.cartItems);
+      setSelectedClient(draft.selectedClient);
+      if (draft.selectedInventory)
+        setSelectedInventory(draft.selectedInventory);
+      needsReconcile.current = draft.cartItems.length > 0;
+    }
+    setDraftReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    saveCartDraft({ cartItems, selectedClient, selectedInventory });
+  }, [draftReady, cartItems, selectedClient, selectedInventory]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -71,7 +116,10 @@ export const useSales = (
     : null;
 
   const searchKey = debouncedSearch
-    ? `/products?search=${debouncedSearch}&limit=15`
+    ? `/products?${new URLSearchParams({
+        search: debouncedSearch,
+        limit: "15",
+      })}`
     : null;
 
   const { data: searchData, loading: searchLoading } = useCustomSWR<{
@@ -180,6 +228,36 @@ export const useSales = (
     );
   }, [enrichedInventoryProducts, debouncedSearch, searchData]);
 
+  // A restored cart holds the stock/price snapshot from when it was saved.
+  // Once the inventory loads, refresh each item, cap quantities to the
+  // current stock and drop products that are no longer available.
+  useEffect(() => {
+    if (!needsReconcile.current || inventoryProductsLoading) return;
+    if (!inventoryProductsData) return;
+    needsReconcile.current = false;
+    const fresh = new Map(
+      enrichedInventoryProducts.map((ip) => [ip.productId, ip])
+    );
+    // One-time sync of the restored draft with fresh server data.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCartItems((prev) =>
+      prev.flatMap((item) => {
+        const ip = fresh.get(item.inventoryProduct.productId);
+        if (!ip || ip.quantity <= 0) return [];
+        return [
+          {
+            inventoryProduct: ip,
+            quantity: Math.min(item.quantity, ip.quantity),
+          },
+        ];
+      })
+    );
+  }, [
+    enrichedInventoryProducts,
+    inventoryProductsData,
+    inventoryProductsLoading,
+  ]);
+
   const addToCart = useCallback((ip: InventoryProductI) => {
     setCartItems((prev) => {
       const existing = prev.find(
@@ -242,7 +320,9 @@ export const useSales = (
   );
 
   const [barcodeSearch, setBarcodeSearch] = useState<string | null>(null);
-  const barcodeKey = barcodeSearch ? `/products?search=${barcodeSearch}` : null;
+  const barcodeKey = barcodeSearch
+    ? `/products?${new URLSearchParams({ search: barcodeSearch })}`
+    : null;
 
   const { data: barcodeData, loading: barcodeLoading } = useCustomSWR<{
     data: ProductI[];

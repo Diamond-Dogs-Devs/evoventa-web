@@ -37,7 +37,7 @@ export const useProducts = () => {
   });
 
   const [barcodeSearch, setBarcodeSearch] = useState<string | null>(null);
-  const barcodeKey = barcodeSearch ? `/products?search=${barcodeSearch}` : null;
+  const barcodeKey = barcodeSearch ? `/products?${new URLSearchParams({ search: barcodeSearch })}` : null;
 
   const { data: barcodeData, loading: barcodeLoading } = useCustomSWR<{
     data: ProductI[];
