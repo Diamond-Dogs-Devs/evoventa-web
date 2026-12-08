@@ -1,59 +1,87 @@
+import { isAxiosError } from "axios";
+import {
+  ACCESS_TOKEN_COOKIE,
+  BUSINESS_REGISTRATION_COOKIE,
+  BUSINESS_REGISTRATION_MAX_AGE,
+  sessionCookieOptions,
+} from "@/shared/auth/session-cookies";
 import { AuthController } from "@/shared/services/auth/AuthController";
+import { INVALID_CREDENTIALS_MESSAGE } from "@/shared/services/auth/domain";
 import { NextRequest, NextResponse } from "next/server";
+import { ValidationError } from "yup";
+import { loginSchema } from "../../@anonym/schemas/login";
 
 export async function DELETE() {
   const res = NextResponse.json({
     ok: true,
   });
 
-  res.cookies.set("access_token", "", {
-    httpOnly: true,
-    path: "/",
-    expires: new Date(0),
-  });
+  const expired = { ...sessionCookieOptions, maxAge: 0 };
+  res.cookies.set(ACCESS_TOKEN_COOKIE, "", expired);
+  res.cookies.set(BUSINESS_REGISTRATION_COOKIE, "", expired);
 
   return res;
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password } = await req.json();
+    const body = await req.json().catch(() => undefined);
+    const { email, password } = await loginSchema.validate(body);
 
-    if (!email || !password) {
+    const authController = new AuthController();
+
+    const auth = await authController.loginUser(email, password);
+
+    if (auth.requiresBusinessRegistration === true) {
+      const response = NextResponse.json({ requiresBusinessRegistration: true });
+      response.cookies.set(BUSINESS_REGISTRATION_COOKIE, auth.token, {
+        ...sessionCookieOptions,
+        maxAge: BUSINESS_REGISTRATION_MAX_AGE,
+      });
+      if (req.cookies.has(ACCESS_TOKEN_COOKIE)) {
+        response.cookies.set(ACCESS_TOKEN_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 });
+      }
+      return response;
+    }
+
+    const response = NextResponse.json(auth);
+    response.cookies.set(ACCESS_TOKEN_COOKIE, auth.token, sessionCookieOptions);
+    response.cookies.set(BUSINESS_REGISTRATION_COOKIE, "", {
+      ...sessionCookieOptions,
+      maxAge: 0,
+    });
+    return response;
+  } catch (error) {
+    if (error instanceof ValidationError) {
       return NextResponse.json(
-        {
-          error: true,
-          messages: "Parámetros inválidos",
-        },
+        { error: true, messages: "Parámetros inválidos" },
         { status: 400 }
       );
     }
 
-    const authController = new AuthController();
+    if (isAxiosError(error) && error.response?.status === 400) {
+      const { data } = error.response;
+      const message =
+        typeof data === "string" ? data : data?.message ?? data?.messages;
 
-    const { token, user } = await authController.loginUser(email, password);
+      if (
+        message === INVALID_CREDENTIALS_MESSAGE ||
+        (Array.isArray(message) &&
+          message.includes(INVALID_CREDENTIALS_MESSAGE))
+      ) {
+        return NextResponse.json(
+          { error: true, messages: INVALID_CREDENTIALS_MESSAGE },
+          { status: 400 }
+        );
+      }
+    }
 
-    const response = NextResponse.json(
-      {
-        user,
-        token,
-      },
-      { status: 200 }
+    console.error(
+      "Login error:",
+      isAxiosError(error)
+        ? error.response?.status ?? error.code
+        : "Unexpected error"
     );
-
-    response.cookies.set({
-      name: "access_token",
-      value: token,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24,
-    });
-
-    return response;
-  } catch (error) {
-    console.error("Login error:", error);
 
     return NextResponse.json(
       {

@@ -1,6 +1,6 @@
 import { AuthApiController } from "./AuthApiController";
 import { AuthUseCase } from "./AuthUseCase";
-import { AuthLoginSuccess, AuthRequest, IAuthController } from "./domain";
+import { AuthLoginSuccess, NextLoginSuccess } from "./domain";
 
 export class AuthController {
   protected authUsecase: AuthUseCase;
@@ -17,6 +17,10 @@ export class AuthController {
     return this.authUsecase.loginUser(email, password);
   }
 
+  async verifyBusinessRegistration(token: string): Promise<boolean> {
+    return this.authUsecase.verifyBusinessRegistration(token);
+  }
+
   async logoutUser(): Promise<boolean> {
     return this.authUsecase.logoutUser();
   }
@@ -24,7 +28,7 @@ export class AuthController {
   async loginWithNextApi(
     email: string,
     password: string
-  ): Promise<AuthLoginSuccess> {
+  ): Promise<NextLoginSuccess> {
     return this.authUsecase.loginWithNextApi(email, password);
   }
 }

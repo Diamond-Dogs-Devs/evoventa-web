@@ -1,6 +1,6 @@
 import { URL_AUTH, URL_DOMAIN } from "@/shared/urls";
 import axios from "axios";
-import { AuthLoginSuccess, AuthRequest, IAuthController } from "./domain";
+import { AuthLoginSuccess, AuthRequest, IAuthController, NextLoginSuccess } from "./domain";
 
 export class AuthApiController implements IAuthController {
   async validSesionUser(token: string): Promise<AuthRequest> {
@@ -31,6 +31,12 @@ export class AuthApiController implements IAuthController {
     return data;
   }
 
+  async verifyBusinessRegistration(token: string): Promise<void> {
+    await axios.post(`${URL_AUTH}/verifyBusinessRegistration`, {}, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
   async logoutUser(): Promise<void> {
     await axios.delete<AuthLoginSuccess>(`${URL_DOMAIN}/login`, {});
   }
@@ -38,12 +44,12 @@ export class AuthApiController implements IAuthController {
   async loginWithNextApi(
     email: string,
     password: string
-  ): Promise<AuthLoginSuccess> {
+  ): Promise<NextLoginSuccess> {
     const credetials = {
       email,
       password,
     };
-    const { data } = await axios.post<AuthLoginSuccess>(
+    const { data } = await axios.post<NextLoginSuccess>(
       `${URL_DOMAIN}/login`,
       credetials,
       {

@@ -1,4 +1,4 @@
-import { AuthLoginSuccess, IAuthController } from "./domain";
+import { AuthLoginSuccess, IAuthController, NextLoginSuccess } from "./domain";
 
 export class AuthUseCase {
   constructor(private authApiController: IAuthController) {}
@@ -6,13 +6,22 @@ export class AuthUseCase {
     try {
       await this.authApiController.validSesionUser(token);
       return true;
-    } catch (error) {
+    } catch {
       console.error("Error en la validación");
     }
     return false;
   }
   async loginUser(email: string, password: string): Promise<AuthLoginSuccess> {
     return this.authApiController.loginUser(email, password);
+  }
+
+  async verifyBusinessRegistration(token: string): Promise<boolean> {
+    try {
+      await this.authApiController.verifyBusinessRegistration(token);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async logoutUser(): Promise<boolean> {
@@ -28,7 +37,7 @@ export class AuthUseCase {
   async loginWithNextApi(
     email: string,
     password: string
-  ): Promise<AuthLoginSuccess> {
+  ): Promise<NextLoginSuccess> {
     return this.authApiController.loginWithNextApi(email, password);
   }
 }

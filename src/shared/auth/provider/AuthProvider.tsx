@@ -1,12 +1,7 @@
 "use client";
 
-import { use, useState } from "react";
-import { AxiosError } from "axios";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-
-import { useToast } from "../../overlay-manager";
-import { ToastContent } from "../../ui";
-import { useCustomMutation } from "../../api";
 
 import { AuthContext } from "../context/auth.context";
 import { LoginValues, User, AuthProviderProps } from "../types/auth.types";
@@ -15,7 +10,6 @@ import { AuthController } from "@/shared/services/auth/AuthController";
 export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { push, refresh } = useRouter();
-  const { open } = useToast();
 
   const [user, setUser] = useState<User | null>(() => {
     if (typeof window === "undefined") return null;
@@ -33,25 +27,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoading(true);
     try {
       const authController = new AuthController();
-      const { token, user } = await authController.loginWithNextApi(
-        email,
-        password
-      );
+      const auth = await authController.loginWithNextApi(email, password);
+      if (auth.requiresBusinessRegistration === true) {
+        setUser(null);
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        window.location.replace("/complete-register");
+        return;
+      }
+
+      const { token, user } = auth;
       setUser(user);
       //TODO: Delete localstorage for security
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.setItem("token", token);
       push("/");
       refresh();
-    } catch (e) {
-      open({
-        type: "error",
-        content: (
-          <ToastContent title="Error" subtitle="Error al iniciar sesión" />
-        ),
-      });
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const logout = async () => {

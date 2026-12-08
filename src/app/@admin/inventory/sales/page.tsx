@@ -46,6 +46,7 @@ export default function SalesPage() {
     handleCreateOrder,
     quotationLoading,
     handleCreateQuotation,
+    allProductsOptions,
   } = useSales(initialInventoryId, () => setStep("sale"));
 
   const loading = inventoriesLoading || inventoryProductsLoading;
@@ -161,6 +162,7 @@ export default function SalesPage() {
             setSearch={setSearch}
             cartQuantityMap={cartQuantityMap}
             addToCart={addToCart}
+            allProductsOptions={allProductsOptions}
           />
           <div className="hidden lg:block w-80 min-w-[300px] h-full">
             <CartPanel {...cartPanelProps} />
