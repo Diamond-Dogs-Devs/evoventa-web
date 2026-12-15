@@ -3,15 +3,19 @@ import { cache } from "react";
 import { AuthController } from "@/shared/services/auth/AuthController";
 import { readSessionCookies } from "./session-cookies";
 
-export const getSession = cache(async () => {
-  const { accessToken, registrationToken } = readSessionCookies(await cookies());
-  const auth = new AuthController();
+export async function verifySession(cookieStore: Parameters<typeof readSessionCookies>[0]) {
+  const { accessToken, registrationToken } = readSessionCookies(cookieStore);
+  const token = registrationToken || accessToken;
 
-  if (registrationToken) {
-    const validRegistration = await auth.verifyBusinessRegistration(registrationToken);
-    return validRegistration ? { requiresBusinessRegistration: true } : null;
-  }
+  if (!token) return "anonymous" as const;
 
-  const validSession = accessToken && await auth.validSesionUser(accessToken);
-  return validSession ? { requiresBusinessRegistration: false } : null;
-});
+  const result = await new AuthController().verifySession(token, Boolean(registrationToken));
+
+  if (result !== "valid") return result;
+
+  return registrationToken ? "registration" : "active";
+}
+
+export const getSession = cache(async () => verifySession(await cookies()));
+
+export type SessionStatus = Awaited<ReturnType<typeof verifySession>>;

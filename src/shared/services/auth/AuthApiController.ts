@@ -3,11 +3,14 @@ import axios from "axios";
 import { AuthLoginSuccess, AuthRequest, IAuthController, NextLoginSuccess } from "./domain";
 
 export class AuthApiController implements IAuthController {
+  private readonly verificationTimeoutMs = 10_000;
+
   async validSesionUser(token: string): Promise<AuthRequest> {
     const { data } = await axios.post<AuthRequest>(
       `${URL_AUTH}/verifyToken`,
       {},
       {
+        timeout: this.verificationTimeoutMs,
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -34,6 +37,7 @@ export class AuthApiController implements IAuthController {
   async verifyBusinessRegistration(token: string): Promise<void> {
     await axios.post(`${URL_AUTH}/verifyBusinessRegistration`, {}, {
       headers: { Authorization: `Bearer ${token}` },
+      timeout: this.verificationTimeoutMs,
     });
   }
 
