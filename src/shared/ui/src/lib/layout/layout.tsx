@@ -12,6 +12,7 @@ import {
   ArrowLeftEndOnRectangleIcon,
   DocumentCheckIcon,
   EllipsisHorizontalIcon,
+  CurrencyDollarIcon,
 } from "@heroicons/react/24/outline";
 import { useAuth } from "@/shared/providers";
 
@@ -26,6 +27,7 @@ const navigation = [
   { name: "Products", href: "/products", icon: Bars3Icon },
   { name: "Inventario", href: "/inventory", icon: ArchiveBoxIcon },
   { name: "Finanzas", href: "/finance", icon: DocumentCheckIcon },
+  { name: "Listas de precio", href: "/price-lists", icon: CurrencyDollarIcon },
 ];
 
 const DOCK_HREFS = ["/", "/orders", "/products", "/inventory"];

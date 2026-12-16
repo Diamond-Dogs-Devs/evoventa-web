@@ -20,6 +20,7 @@ import {
 } from "@/shared/components/SidePanelForm";
 
 import { ProductFormProps } from "../types/product.types";
+import { usePriceLists } from "@/shared/hooks/usePriceLists";
 import { ProfitHint } from "./ProfitHint";
 import { addProductSchema } from "../schemas/addProduct";
 import {
@@ -39,11 +40,20 @@ export const ProductForm = ({
   const isCreate = mode === "create";
   const copy = PRODUCT_FORM_COPY[mode];
   const formInitialValues = initialValues ?? ADD_PRODUCT_FORM_INITIAL_VALUES;
+  const { defaultList, extraLists } = usePriceLists();
   const [useScanner, setUseScanner] = useState(true);
 
   return (
-    <Formik
-      initialValues={formInitialValues}
+    <Formik<FormikValues>
+      // Remount when the lists arrive so every list gets its own field.
+      key={extraLists.map((list) => list.id).join("|")}
+      initialValues={{
+        ...formInitialValues,
+        prices: {
+          ...Object.fromEntries(extraLists.map((list) => [list.id, ""])),
+          ...(formInitialValues.prices ?? {}),
+        },
+      }}
       validationSchema={addProductSchema}
       onSubmit={(values) => {
         onSubmit(values);
@@ -83,7 +93,11 @@ export const ProductForm = ({
             <FormSection title="Precios">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <InputAmount
-                  label="Precio de venta"
+                  label={
+                    defaultList
+                      ? `Precio de venta (${defaultList.name})`
+                      : "Precio de venta"
+                  }
                   name="salePrice"
                   currency="MX"
                   type="number"
@@ -100,6 +114,25 @@ export const ProductForm = ({
                 purchase={Number(values.purchasePrice)}
               />
             </FormSection>
+
+            {extraLists.length > 0 && (
+              <FormSection
+                title="Precios por lista"
+                description="Déjalo vacío para usar el precio de venta en esa lista."
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {extraLists.map((list) => (
+                    <InputAmount
+                      key={list.id}
+                      label={list.name}
+                      name={`prices.${list.id}`}
+                      currency="MX"
+                      type="number"
+                    />
+                  ))}
+                </div>
+              </FormSection>
+            )}
 
             <FormSection
               title="Código de barras"

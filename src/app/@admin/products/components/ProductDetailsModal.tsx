@@ -12,6 +12,7 @@ import { StatusBadge } from "@/shared/components/StatusBadge";
 import { ProductI } from "../types/product.types";
 import { ProfitHint } from "./ProfitHint";
 import { formatDate, formatMoney } from "@/shared/utils/format";
+import { usePriceLists } from "@/shared/hooks/usePriceLists";
 
 interface ProductDetailsModalProps {
   product: ProductI;
@@ -41,6 +42,11 @@ export function ProductDetailsModal({
   const status = getProductStatus(product.status);
   const sale = Number(product.salePrice);
   const purchase = Number(product.purchasePrice);
+  const { extraLists } = usePriceLists();
+  const listPrices = extraLists.flatMap((list) => {
+    const price = product.prices?.find((p) => p.priceListId === list.id)?.price;
+    return price == null ? [] : [{ id: list.id, name: list.name, price }];
+  });
 
   return (
     <div className="flex flex-col gap-5">
@@ -101,6 +107,20 @@ export function ProductDetailsModal({
           </div>
         </div>
         <ProfitHint sale={sale} purchase={purchase} />
+        {listPrices.length > 0 && (
+          <dl className="grid grid-cols-2 gap-3">
+            {listPrices.map((list) => (
+              <div key={list.id} className="rounded-lg bg-gray-50 p-3">
+                <dt className="text-xs text-gray-400 truncate" title={list.name}>
+                  {list.name}
+                </dt>
+                <dd className="text-base font-semibold text-gray-800">
+                  {formatMoney(list.price)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gray-100 pt-4">

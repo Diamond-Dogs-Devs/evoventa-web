@@ -2,6 +2,7 @@
 
 import { FormikValues } from "formik";
 import { ProductForm } from "./ProductForm";
+import { pricesToFormValue } from "../utils/prices";
 
 interface UpdateProductModalProps {
   handleUpdateProduct: (values: FormikValues) => void | Promise<void>;
@@ -26,6 +27,7 @@ export const UpdateProductModal = ({
       category: values.category || "",
       status: values.status || "",
       image: values.imageUrl || "",
+      prices: pricesToFormValue(values.prices),
     }}
     onSubmit={handleUpdateProduct}
     close={close}

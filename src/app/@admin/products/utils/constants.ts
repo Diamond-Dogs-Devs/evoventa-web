@@ -27,6 +27,8 @@ export const ADD_PRODUCT_FORM_INITIAL_VALUES = {
   category: "",
   status: "",
   image: null,
+  /** Price per non-default list, keyed by price list id. */
+  prices: {} as Record<string, number | string>,
 };
 
 export const PRODUCT_FORM_COPY: Record<
