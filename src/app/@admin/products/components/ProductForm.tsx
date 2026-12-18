@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Formik, FormikValues } from "formik";
 
 import {
@@ -21,6 +21,7 @@ import {
 
 import { ProductFormProps } from "../types/product.types";
 import { usePriceLists } from "@/shared/hooks/usePriceLists";
+import { NewPriceListInline } from "./NewPriceListInline";
 import { ProfitHint } from "./ProfitHint";
 import { addProductSchema } from "../schemas/addProduct";
 import {
@@ -28,6 +29,22 @@ import {
   PRODUCT_FORM_COPY,
   PRODUCT_STATUS_OPTIONS,
 } from "../utils/constants";
+
+// The panel renders outside AuthProvider, so the role is read from the same
+// localStorage entry the provider writes. The API still enforces ADMIN.
+const useIsAdmin = () => {
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") ?? "null");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsAdmin(String(user?.role).toUpperCase() === "ADMIN");
+    } catch {
+      setIsAdmin(false);
+    }
+  }, []);
+  return isAdmin;
+};
 
 // Create/edit form for products, rendered in the right-side panel
 // (Modal position="right").
@@ -40,13 +57,15 @@ export const ProductForm = ({
   const isCreate = mode === "create";
   const copy = PRODUCT_FORM_COPY[mode];
   const formInitialValues = initialValues ?? ADD_PRODUCT_FORM_INITIAL_VALUES;
-  const { defaultList, extraLists } = usePriceLists();
+  const { priceLists, defaultList, extraLists, loading } = usePriceLists();
+  const isAdmin = useIsAdmin();
   const [useScanner, setUseScanner] = useState(true);
 
   return (
     <Formik<FormikValues>
-      // Remount when the lists arrive so every list gets its own field.
-      key={extraLists.map((list) => list.id).join("|")}
+      // Remount once when the lists first arrive. Lists created later from the
+      // form add their own field without resetting what was typed.
+      key={loading ? "loading" : "ready"}
       initialValues={{
         ...formInitialValues,
         prices: {
@@ -60,7 +79,7 @@ export const ProductForm = ({
         close();
       }}
     >
-      {({ isValid, dirty, values }) => (
+      {({ isValid, dirty, values, setFieldValue }) => (
         <Form className="flex h-full flex-col">
           <SidePanelHeader
             title={copy.title}
@@ -115,22 +134,34 @@ export const ProductForm = ({
               />
             </FormSection>
 
-            {extraLists.length > 0 && (
+            {(extraLists.length > 0 || isAdmin) && (
               <FormSection
                 title="Precios por lista"
-                description="Déjalo vacío para usar el precio de venta en esa lista."
+                description={
+                  extraLists.length > 0
+                    ? "Déjalo vacío para usar el precio de venta en esa lista."
+                    : "Aún no tienes otras listas de precio."
+                }
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {extraLists.map((list) => (
-                    <InputAmount
-                      key={list.id}
-                      label={list.name}
-                      name={`prices.${list.id}`}
-                      currency="MX"
-                      type="number"
-                    />
-                  ))}
-                </div>
+                {extraLists.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {extraLists.map((list) => (
+                      <InputAmount
+                        key={list.id}
+                        label={list.name}
+                        name={`prices.${list.id}`}
+                        currency="MX"
+                        type="number"
+                      />
+                    ))}
+                  </div>
+                )}
+                {isAdmin && (
+                  <NewPriceListInline
+                    existingNames={priceLists.map((list) => list.name)}
+                    onCreated={(list) => setFieldValue(`prices.${list.id}`, "")}
+                  />
+                )}
               </FormSection>
             )}
 
