@@ -14,7 +14,7 @@ import Page from "@/shared/components/Page";
 import { formatMoney } from "@/shared/utils/format";
 
 const appConfig = {
-  title: "Nueva Venta",
+  title: "Nueva venta",
   currentPath: "/inventory",
 };
 
