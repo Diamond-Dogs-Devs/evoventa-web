@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="500" viewBox="0 0 1440 500" preserveAspectRatio="none">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .lights { animation: glow 3s ease-in-out infinite alternate }
+      .star {
+        animation: twinkle var(--period) var(--delay) ease-in-out infinite;
+      }
+      @supports (animation-duration: random(3s, 8s)) {
+        .star {
+          animation-duration: random(3s, 8s);
+          animation-delay: random(-8s, 0s);
+        }
+      }
+      .clouds { animation: drift var(--period) linear infinite }
+    }
+    @keyframes twinkle {
+      0%, 27%, 56%, 100% { opacity: .18 }
+      39% { opacity: 1 }
+      76% { opacity: .48 }
+    }
+    @keyframes glow { from { opacity: .35 } to { opacity: 1 } }
+    @keyframes drift {
+      from { transform: translateX(0) }
+      to { transform: translateX(1440px) }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#434de3" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#6665de"/>
+      <stop offset=".78" stop-color="#ec94be"/>
+      <stop offset="1" stop-color="#ffcc93"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#435ab3"/>
+      <stop offset="1" stop-color="#091338"/>
+    </linearGradient>
+    <linearGradient id="tower" x2="0" y2="1">
+      <stop stop-color="#263884"/>
+      <stop offset="1" stop-color="#0a1643"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#9effff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#50eaff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="spark">
+      <circle r="12" fill="url(#halo)" opacity=".7"/>
+      <path fill="white" d="M0-6L1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
+    </g>
+    <pattern id="stars" width="311" height="159" patternUnits="userSpaceOnUse">
+      <path stroke="#c0faff" stroke-linecap="round" stroke-width="2" d="M43 25h0m89 93h0m142-42h0M238 6h0M6 136h0M174 50h0"/>
+
+    </pattern>
+    <pattern id="windows" width="36" height="48" patternUnits="userSpaceOnUse">
+      <path stroke="#7294ff" stroke-width="3" d="M2 5h5m4 0h5m4 0h5M2 14h5m13 0h5M2 32h5m4 0h5m4 0h5M11 41h5"/>
+      <path stroke="#ffc591" stroke-width="3" d="M11 14h5m4 9h5M2 41h5"/>
+    </pattern>
+    <g id="block">
+      <path fill="url(#tower)" d="M0 0h40v180H0z"/>
+      <path fill="#101f57" d="M40 0l12 8v172H40z"/>
+      <path fill="url(#windows)" d="M5 4h30v176H5z"/>
+      <path stroke="#83cfff" d="M0 0h40"/>
+    </g>
+    <g id="district">
+      <use href="#block" y="98"/>
+      <use href="#block" x="48" y="65"/>
+      <use href="#block" x="96" y="116"/>
+      <use href="#block" x="144" y="34"/>
+      <use href="#block" x="188" y="82"/>
+      <use href="#block" x="234" y="125"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v390H0z"/>
+  <path opacity=".55" fill="url(#stars)" d="M0 0h1440v215H0z"/>
+  <use href="#spark" class="star" x="33" y="127" style="--period:5.3s;--delay:-2s"/>
+  <use href="#spark" class="star" x="86" y="80" style="--period:3.7s;--delay:-0.6s"/>
+  <use href="#spark" class="star" x="158" y="162" style="--period:6.1s;--delay:-3.9s"/>
+  <use href="#spark" class="star" x="224" y="45" style="--period:4.3s;--delay:-0.1s"/>
+  <use href="#spark" class="star" x="277" y="115" style="--period:7.1s;--delay:-2.8s"/>
+  <use href="#spark" class="star" x="344" y="72" style="--period:5.9s;--delay:-4.4s"/>
+  <use href="#spark" class="star" x="411" y="137" style="--period:3.9s;--delay:-1.2s"/>
+  <use href="#spark" class="star" x="481" y="24" style="--period:6.7s;--delay:-2.2s"/>
+  <use href="#spark" class="star" x="532" y="90" style="--period:5.1s;--delay:-4.7s"/>
+  <use href="#spark" class="star" x="606" y="33" style="--period:4.7s;--delay:-0.9s"/>
+  <use href="#spark" class="star" x="693" y="153" style="--period:6.3s;--delay:-3.6s"/>
+  <use href="#spark" class="star" x="736" y="62" style="--period:4.1s;--delay:-2.4s"/>
+  <use href="#spark" class="star" x="836" y="129" style="--period:7.3s;--delay:-1.8s"/>
+  <use href="#spark" class="star" x="975" y="74" style="--period:5.7s;--delay:-0.3s"/>
+  <use href="#spark" class="star" x="1094" y="176" style="--period:4.9s;--delay:-2.1s"/>
+  <use href="#spark" class="star" x="1203" y="58" style="--period:6.9s;--delay:-5s"/>
+  <use href="#spark" class="star" x="1302" y="101" style="--period:3.3s;--delay:-1.1s"/>
+  <use href="#spark" class="star" x="1385" y="29" style="--period:5.5s;--delay:-3.3s"/>
+  <use href="#spark" class="star" x="1421" y="137" style="--period:4.5s;--delay:-0.7s"/>
+  <!-- La segunda copia entra por la izquierda mientras la primera sale por la derecha. -->
+  <g class="clouds" style="--period:128s" fill="#c6deff" opacity=".18">
+    <g id="high-clouds">
+      <path d="M60 66l64-4 38-8 35 6 93 6zm410 14 57-4 30-6 46 6 46 4zm434-37 82-5 52-9 19 7 104 7z"/>
+    </g>
+    <use href="#high-clouds" x="-1440"/>
+  </g>
+  <g class="clouds" style="--period:88s" fill="#ffdbf3" opacity=".25">
+    <g id="middle-clouds">
+      <path d="M304 125l80-5 33-10 60 4 26 6 73 5zm452-20 108-6 42-12 47 10 105 8zm416 30 65-6 36-5 21 6 85 5z"/>
+      <path opacity=".55" d="M359 132l58-3 104 3zm505-21 83-3 58 3z"/>
+    </g>
+    <use href="#middle-clouds" x="-1440"/>
+  </g>
+  <g class="clouds" style="--period:62s" fill="#ffcced" opacity=".29">
+    <g id="low-clouds">
+      <path d="M10 184l79-5 34-12 57 3 31 8 95 6zm564-19 102-7 46-12 69 12 77 7zm431 23 93-8 36-10 66 4 27 7 92 7z"/>
+      <path opacity=".6" d="M90 192l69-4 104 4zm508-20 92-3 53 3zm492 23 82-4 117 4z"/>
+    </g>
+    <use href="#low-clouds" x="-1440"/>
+  </g>
+  <path fill="#5656b9" d="M0 229l65 24 75-17 107 48 62-23 46 4 106-36 50 6 97-58 54 25 59-12 147 83 226-57 74 12 125-62 75 29 72-28v226H0z"/>
+  <path fill="#353f9b" d="M0 248l158 65 146-27 100 13 102-40 47 10 120-41 82 24 433 53 122-57 39 5 91-42v188H0z"/>
+  <g opacity=".55" transform="translate(0 241) scale(.62)">
+    <use href="#district"/><use href="#district" x="285"/><use href="#district" x="570"/><use href="#district" x="855"/>
+    <use href="#district" x="1140"/><use href="#district" x="1425"/><use href="#district" x="1710"/><use href="#district" x="1995"/>
+  </g>
+  <g transform="translate(-59 210)">
+    <use href="#district"/>
+    <use href="#district" x="247" y="-47"/>
+    <use href="#district" x="532" y="-75"/>
+    <use href="#district" x="817"/><use href="#district" x="1102"/><use href="#district" x="1387" y="-65"/>
+  </g>
+  <path fill="#09163e" d="M0 319h37v21h34v16h82v-21h35v-10h19v30h64v-17h71v21h44v-12h39v-34h29v14h11v25h44v-23h45v34h170v-26h660v-36h56v90H0z"/>
+  <path class="lights" stroke="#ffd58a" stroke-width="4" stroke-dasharray="4 6 16 8 3 12" d="M0 372h1440M0 363h1440"/>
+  <path fill="url(#water)" d="M0 380h1440v120H0z"/>
+  <path fill="#071136" d="M0 414l125 36 80 8 121 42H0zm1440-12-120 40-260 58h380z"/>
+</svg>

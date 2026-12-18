@@ -1,17 +1,15 @@
 import type { ReactNode } from "react";
 import { getSession } from "@/shared/auth/session";
 import type { Metadata, Viewport } from "next";
+import { redirect } from "next/navigation";
 import { PWARegister } from "@/shared/providers";
+import { SessionMonitor } from "@/ui/auth/SessionMonitor";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Evoventa",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
     apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
   appleWebApp: {
@@ -36,12 +34,14 @@ export default async function RootLayout({
   admin: ReactNode;
 }) {
   const session = await getSession();
+  if (session === "expired") redirect("/api/session");
 
   return (
     <html lang="es">
       <body>
         <PWARegister />
-        {session && !session.requiresBusinessRegistration ? admin : anonym}
+        <SessionMonitor session={session} />
+        {session === "active" ? admin : anonym}
       </body>
     </html>
   );

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 706 706" role="img" aria-labelledby="title">
+  <title id="title">Evoventa</title>
+  <style>
+    #letter-e, #letter-v, #arrow, #sparkle, #wordmark, #tagline {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+  </style>
+  <g id="emblem" transform="translate(0 20.5)">
+    <rect id="background" width="706" height="665" rx="168" fill="#060C41"/>
+    <path id="letter-e" fill="#fff" d="M35 505 111 239Q119 209 144 209H341L310 278H188L177 314H300L272 382H157L145 423H352L304 505Z"/>
+    <g id="growth" fill="#65F7DF">
+      <path id="letter-v" d="M320 266H410L454 400 556 209 623 244 493 505H402Z"/>
+      <path id="arrow" d="M519 192 644 142 657 266Z"/>
+    </g>
+    <path id="sparkle" fill="#65F7DF" d="M457 97Q465 140 509 149Q465 158 457 201Q448 158 405 149Q448 140 457 97Z"/>
+  </g>
+</svg>

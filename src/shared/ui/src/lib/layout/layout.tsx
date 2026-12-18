@@ -12,6 +12,8 @@ import {
   ArrowLeftEndOnRectangleIcon,
   DocumentCheckIcon,
   EllipsisHorizontalIcon,
+  SparklesIcon,
+  CurrencyDollarIcon,
 } from "@heroicons/react/24/outline";
 import { useAuth } from "@/shared/providers";
 
@@ -21,10 +23,12 @@ import Link from "next/link";
 const navigation = [
   { name: "Inicio", href: "/", icon: BuildingLibraryIcon },
   { name: "Orders", href: "/orders", icon: CalendarIcon },
+  { name: "Ventas", href: "/sales", icon: CurrencyDollarIcon },
   { name: "Clients", href: "/clients", icon: DocumentDuplicateIcon },
   { name: "Users", href: "/users", icon: BellIcon },
   { name: "Products", href: "/products", icon: Bars3Icon },
   { name: "Inventario", href: "/inventory", icon: ArchiveBoxIcon },
+  { name: "Asistente de ventas", href: "/asistant", icon: SparklesIcon, beta: true },
   { name: "Finanzas", href: "/finance", icon: DocumentCheckIcon },
 ];
 
@@ -64,6 +68,8 @@ export function Layout(props: LayoutProps) {
               <li key={item.name}>
                 <Link
                   href={item.href}
+                  aria-label={item.beta ? `${item.name} (BETA)` : item.name}
+                  aria-current={isActivePath(path, item.href) ? "page" : undefined}
                   className={classNames(
                     isActivePath(path, item.href)
                       ? "bg-gray-800 text-white"
@@ -72,6 +78,11 @@ export function Layout(props: LayoutProps) {
                   )}
                 >
                   <item.icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+                  {item.beta && (
+                    <span className="absolute -right-4 -top-2 rounded bg-violet-500 px-1 text-[9px] font-bold leading-4 text-white">
+                      BETA
+                    </span>
+                  )}
                   <span className="absolute hidden group-hover:flex top-2 -right-3 translate-x-full w-auto px-2 py-1 bg-gray-700 rounded-lg text-center text-white text-sm before:content-[''] before:absolute before:top-1/2  before:right-[100%] before:-translate-y-1/2 before:border-8 before:border-y-transparent before:border-l-transparent before:border-r-gray-700">
                     {item.name}
                   </span>
@@ -221,6 +232,11 @@ export function Layout(props: LayoutProps) {
                     >
                       <item.icon className="h-6 w-6 shrink-0" aria-hidden="true" />
                       {item.name}
+                      {item.beta && (
+                        <span className="ml-auto rounded bg-violet-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          BETA
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

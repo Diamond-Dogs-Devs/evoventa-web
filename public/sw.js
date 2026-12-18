@@ -1,9 +1,10 @@
-const CACHE_NAME = "evoventa-pos-web-v2";
+const CACHE_NAME = "evoventa-pos-web-v4";
 const OFFLINE_URL = "/offline.html";
 const APP_SHELL = [
-  "/",
   OFFLINE_URL,
   "/manifest.webmanifest",
+  "/favicon.ico",
+  "/apple-touch-icon.png",
   "/icon-192.png",
   "/icon-512.png",
 ];
@@ -58,19 +59,7 @@ self.addEventListener("fetch", (event) => {
 
   if (isNavigationRequest(request)) {
     event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-          return networkResponse;
-        })
-        .catch(async () => {
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) return cachedResponse;
-
-          const offlineResponse = await caches.match(OFFLINE_URL);
-          return offlineResponse || Response.redirect(OFFLINE_URL);
-        }),
+      fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()),
     );
     return;
   }
@@ -89,22 +78,5 @@ self.addEventListener("fetch", (event) => {
         return cachedResponse || networkFetch;
       }),
     );
-    return;
   }
-
-  event.respondWith(
-    fetch(request)
-      .then((networkResponse) => {
-        const responseClone = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-        return networkResponse;
-      })
-      .catch(async () => {
-        const cachedResponse = await caches.match(request);
-        if (cachedResponse) return cachedResponse;
-
-        const offlineResponse = await caches.match(OFFLINE_URL);
-        return offlineResponse || Response.redirect(OFFLINE_URL);
-      }),
-  );
 });

@@ -1,27 +1,25 @@
+import { isAxiosError } from "axios";
 import { AuthLoginSuccess, IAuthController, NextLoginSuccess } from "./domain";
 
 export class AuthUseCase {
   constructor(private authApiController: IAuthController) {}
-  async validSesionUser(token: string): Promise<boolean> {
+  async verifySession(token: string, requiresBusinessRegistration: boolean) {
     try {
-      await this.authApiController.validSesionUser(token);
-      return true;
-    } catch {
-      console.error("Error en la validación");
+      if (requiresBusinessRegistration) {
+        await this.authApiController.verifyBusinessRegistration(token);
+      } else {
+        await this.authApiController.validSesionUser(token);
+      }
+      return "valid" as const;
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401) {
+        return "expired" as const;
+      }
+      return "unavailable" as const;
     }
-    return false;
   }
   async loginUser(email: string, password: string): Promise<AuthLoginSuccess> {
     return this.authApiController.loginUser(email, password);
-  }
-
-  async verifyBusinessRegistration(token: string): Promise<boolean> {
-    try {
-      await this.authApiController.verifyBusinessRegistration(token);
-      return true;
-    } catch {
-      return false;
-    }
   }
 
   async logoutUser(): Promise<boolean> {
