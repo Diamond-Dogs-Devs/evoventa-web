@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 500" preserveAspectRatio="none">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .warm { animation: shuffle 5.3s steps(9) infinite }
+      .cool { animation: shuffle 8.9s steps(18) infinite reverse }
+    }
+    @keyframes shuffle { to { stroke-dashoffset: -162 } }
+  </style>
+  <defs>
+    <!-- Los trazos siguen las filas de ventanas. Los dos ritmos cambian la selección en cada pasada. -->
+    <clipPath id="facade">
+      <rect x="11" width="23" height="162"/>
+    </clipPath>
+    <g id="rooms" clip-path="url(#facade)" stroke-width="4" stroke-dasharray="5 13 5 4 5 22 5 4 5 13 5 4 5 31 5 4 5 4 5 13">
+      <path class="warm" stroke="#ffdc86" d="M11 5H34M-43 23H34M-7 32H34M-106 53H34M2 62H34M-61 89H34M-25 110H34M-97 128H34M-133 149H34"/>
+      <path class="cool" stroke="#152658" d="M-25 14H34M-70 41H34M2 71H34M-124 80H34M-34 101H34M-97 119H34M-52 137H34M-16 158H34"/>
+    </g>
+    <clipPath id="roofs">
+      <path d="M0 319h37v21h34v16h82v-21h35v-10h19v30h64v-17h71v21h44v-12h39v-34h29v14h11v25h44v-23h45v34h170v-26h660v-36h56V0H0Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#roofs)">
+    <use href="#rooms" x="-11" y="275"/>
+    <use href="#rooms" x="37" y="326"/>
+    <use href="#rooms" x="85" y="244"/>
+    <use href="#rooms" x="129" y="292"/>
+    <use href="#rooms" x="188" y="261"/>
+    <use href="#rooms" x="236" y="228"/>
+    <use href="#rooms" x="284" y="279"/>
+    <use href="#rooms" x="332" y="197"/>
+    <use href="#rooms" x="376" y="245"/>
+    <use href="#rooms" x="422" y="288"/>
+    <use href="#rooms" x="473" y="233"/>
+    <use href="#rooms" x="521" y="200"/>
+    <use href="#rooms" x="569" y="251"/>
+    <use href="#rooms" x="617" y="169"/>
+    <use href="#rooms" x="661" y="217"/>
+    <use href="#rooms" x="707" y="260"/>
+    <use href="#rooms" x="758" y="308"/>
+    <use href="#rooms" x="806" y="275"/>
+    <use href="#rooms" x="854" y="326"/>
+    <use href="#rooms" x="902" y="244"/>
+    <use href="#rooms" x="946" y="292"/>
+    <use href="#rooms" x="992" y="335"/>
+    <use href="#rooms" x="1043" y="308"/>
+    <use href="#rooms" x="1091" y="275"/>
+  </g>
+</svg>

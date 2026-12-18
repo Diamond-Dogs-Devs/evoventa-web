@@ -3,6 +3,7 @@ import {
   ACCESS_TOKEN_COOKIE,
   BUSINESS_REGISTRATION_COOKIE,
   BUSINESS_REGISTRATION_MAX_AGE,
+  expireSessionCookies,
   sessionCookieOptions,
 } from "@/shared/auth/session-cookies";
 import { AuthController } from "@/shared/services/auth/AuthController";
@@ -16,9 +17,7 @@ export async function DELETE() {
     ok: true,
   });
 
-  const expired = { ...sessionCookieOptions, maxAge: 0 };
-  res.cookies.set(ACCESS_TOKEN_COOKIE, "", expired);
-  res.cookies.set(BUSINESS_REGISTRATION_COOKIE, "", expired);
+  expireSessionCookies(res);
 
   return res;
 }

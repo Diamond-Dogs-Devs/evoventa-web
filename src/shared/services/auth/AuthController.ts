@@ -9,16 +9,12 @@ export class AuthController {
     this.authUsecase = new AuthUseCase(apiController);
   }
 
-  async validSesionUser(token: string): Promise<boolean> {
-    return this.authUsecase.validSesionUser(token);
+  verifySession(token: string, requiresBusinessRegistration: boolean) {
+    return this.authUsecase.verifySession(token, requiresBusinessRegistration);
   }
 
   async loginUser(email: string, password: string): Promise<AuthLoginSuccess> {
     return this.authUsecase.loginUser(email, password);
-  }
-
-  async verifyBusinessRegistration(token: string): Promise<boolean> {
-    return this.authUsecase.verifyBusinessRegistration(token);
   }
 
   async logoutUser(): Promise<boolean> {

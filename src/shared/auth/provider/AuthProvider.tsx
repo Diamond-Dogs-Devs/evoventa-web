@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { AuthContext } from "../context/auth.context";
+import { clearStoredSession } from "../clearStoredSession";
 import { LoginValues, User, AuthProviderProps } from "../types/auth.types";
 import { AuthController } from "@/shared/services/auth/AuthController";
 
@@ -52,13 +53,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const authController = new AuthController();
     const isOuted = await authController.logoutUser();
     if (isOuted) {
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
-      try {
-        sessionStorage.clear();
-      } catch {
-        
-      }
+      clearStoredSession();
       setUser(null);
       push("/");
       refresh();
