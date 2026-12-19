@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { Button, ToastContent } from "@/shared/ui";
 import { useCustomMutation } from "@/shared/api";
 import { useToast } from "@/shared/overlay-manager";
+import { getPriceListErrorMessage } from "@/shared/utils/priceListErrors";
 import { PRICE_LISTS_KEY, PriceListI } from "@/shared/hooks/usePriceLists";
 import { fieldBoxClass, fieldLabelClass } from "@/shared/ui/src/lib/atoms/field/fieldStyles";
 
@@ -27,8 +28,7 @@ export const NewPriceListInline = ({ existingNames, onCreated }: Props) => {
   const { post, loading } = useCustomMutation<PriceListI>({
     url: PRICE_LISTS_KEY,
     mutateKey: PRICE_LISTS_KEY,
-    onError: () =>
-      setError("No se pudo crear la lista. Solo un administrador puede crearlas."),
+    onError: (err) => setError(getPriceListErrorMessage(err)),
   });
 
   const reset = () => {
