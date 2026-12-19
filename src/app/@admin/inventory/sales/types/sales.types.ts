@@ -1,3 +1,5 @@
+import type { ProductPriceI } from "@/shared/utils/prices";
+
 export interface InventoryI {
   id: number;
   name: string;
@@ -15,6 +17,7 @@ export interface ProductI {
   createdAt: string;
   updatedAt: string;
   imageUrl: string;
+  prices?: ProductPriceI[];
 }
 
 export interface InventoryProductI {
@@ -31,6 +34,7 @@ export interface ClientI {
   telephone: string;
   email: string;
   address: string;
+  priceListId?: string | null;
 }
 
 export interface CartItemI {

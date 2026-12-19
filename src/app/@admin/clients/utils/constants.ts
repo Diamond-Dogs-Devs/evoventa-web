@@ -6,6 +6,7 @@ export const ADD_CLIENTS_FORM_INITIAL_VALUES = {
   email: "",
   address: "",
   rfc: "",
+  priceListId: "",
 };
 
 export const CLIENT_FORM_COPY: Record<

@@ -22,11 +22,11 @@ import Link from "next/link";
 
 const navigation = [
   { name: "Inicio", href: "/", icon: BuildingLibraryIcon },
-  { name: "Orders", href: "/orders", icon: CalendarIcon },
+  { name: "Órdenes", href: "/orders", icon: CalendarIcon },
   { name: "Ventas", href: "/sales", icon: CurrencyDollarIcon },
-  { name: "Clients", href: "/clients", icon: DocumentDuplicateIcon },
-  { name: "Users", href: "/users", icon: BellIcon },
-  { name: "Products", href: "/products", icon: Bars3Icon },
+  { name: "Clientes", href: "/clients", icon: DocumentDuplicateIcon },
+  { name: "Usuarios", href: "/users", icon: BellIcon },
+  { name: "Productos", href: "/products", icon: Bars3Icon },
   { name: "Inventario", href: "/inventory", icon: ArchiveBoxIcon },
   { name: "Asistente de ventas", href: "/asistant", icon: SparklesIcon, beta: true },
   { name: "Finanzas", href: "/finance", icon: DocumentCheckIcon },

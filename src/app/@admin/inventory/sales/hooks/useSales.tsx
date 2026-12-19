@@ -5,6 +5,8 @@ import { useCustomSWR, fetcher, useCustomMutation } from "@/shared/api";
 import { useToast } from "@/shared/overlay-manager";
 import { ToastContent } from "@/shared/ui";
 import { useModal } from "@/shared/providers";
+import { usePriceLists } from "@/shared/hooks/usePriceLists";
+import { getUnitPrice } from "@/shared/utils/prices";
 
 import { useGlobalBarcodeScan } from "@/shared/hooks/useGlobalBarcodeScan";
 import { ProductNotFoundModal } from "../../components/productNotFoundModal";
@@ -203,9 +205,13 @@ export const useSales = (
   }, [allProductsData]);
 
   const productMap = useMemo<Record<string, ProductI>>(() => {
-    const products: ProductI[] = allProductsData?.data ?? [];
+    // Search results too, so products beyond the first 100 keep their prices.
+    const products: ProductI[] = [
+      ...(searchData?.data ?? []),
+      ...(allProductsData?.data ?? []),
+    ];
     return Object.fromEntries(products.map((p) => [String(p.id), p]));
-  }, [allProductsData]);
+  }, [allProductsData, searchData]);
 
   const rawInventoryProducts: InventoryProductI[] = useMemo(() => {
     return inventoryProductsData?.InventoryItem ?? [];
@@ -220,13 +226,49 @@ export const useSales = (
     [rawInventoryProducts, productMap]
   );
 
-  const inventoryProducts: InventoryProductI[] = useMemo(() => {
+  const filteredInventoryProducts: InventoryProductI[] = useMemo(() => {
     if (!debouncedSearch) return enrichedInventoryProducts;
     const matchingIds = new Set((searchData?.data ?? []).map((p) => p.id));
     return enrichedInventoryProducts.filter((ip) =>
       matchingIds.has(ip.productId)
     );
   }, [enrichedInventoryProducts, debouncedSearch, searchData]);
+
+  // Prices follow the price list of the selected client. The cart state keeps
+  // the raw products; the views below swap `salePrice` for the list price (the
+  // API charges the same price: list price, or salePrice when the list has none).
+  const { priceLists, defaultList } = usePriceLists();
+  const priceListId = selectedClient?.priceListId ?? null;
+  const activePriceList =
+    priceLists.find((list) => list.id === priceListId) ?? defaultList;
+
+  const withListPrice = useCallback(
+    (ip: InventoryProductI): InventoryProductI =>
+      ip.product
+        ? {
+            ...ip,
+            product: {
+              ...ip.product,
+              salePrice: getUnitPrice(ip.product, priceListId),
+            },
+          }
+        : ip,
+    [priceListId]
+  );
+
+  const inventoryProducts: InventoryProductI[] = useMemo(
+    () => filteredInventoryProducts.map(withListPrice),
+    [filteredInventoryProducts, withListPrice]
+  );
+
+  const pricedCartItems: CartItemI[] = useMemo(
+    () =>
+      cartItems.map((item) => ({
+        ...item,
+        inventoryProduct: withListPrice(item.inventoryProduct),
+      })),
+    [cartItems, withListPrice]
+  );
 
   // A restored cart holds the stock/price snapshot from when it was saved.
   // Once the inventory loads, refresh each item, cap quantities to the
@@ -258,8 +300,13 @@ export const useSales = (
     inventoryProductsLoading,
   ]);
 
-  const addToCart = useCallback((ip: InventoryProductI) => {
-    setCartItems((prev) => {
+  const addToCart = useCallback(
+    (priced: InventoryProductI) => {
+      // The grid hands over list-priced copies; the cart keeps the raw ones.
+      const ip =
+        enrichedInventoryProducts.find((p) => p.productId === priced.productId) ??
+        priced;
+      setCartItems((prev) => {
       const existing = prev.find(
         (item) => item.inventoryProduct.productId === ip.productId
       );
@@ -272,8 +319,10 @@ export const useSales = (
         );
       }
       return [...prev, { inventoryProduct: ip, quantity: 1 }];
-    });
-  }, []);
+      });
+    },
+    [enrichedInventoryProducts]
+  );
 
   const removeFromCart = useCallback((productId: number) => {
     setCartItems((prev) =>
@@ -311,12 +360,12 @@ export const useSales = (
 
   const total = useMemo(
     () =>
-      cartItems.reduce(
+      pricedCartItems.reduce(
         (sum, item) =>
           sum + (item.inventoryProduct.product?.salePrice ?? 0) * item.quantity,
         0
       ),
-    [cartItems]
+    [pricedCartItems]
   );
 
   const [barcodeSearch, setBarcodeSearch] = useState<string | null>(null);
@@ -383,7 +432,7 @@ export const useSales = (
   const buildOrderPayload = (prefix: "ORD" | "COT") => ({
     orderNumber: `${prefix}-${Date.now()}`,
     clientId: selectedClient!.id,
-    items: cartItems.map((item) => ({
+    items: pricedCartItems.map((item) => ({
       productId: String(item.inventoryProduct.productId),
       quantity: Number(item.quantity),
       price: Number(item.inventoryProduct.product?.salePrice ?? 0),
@@ -465,7 +514,8 @@ export const useSales = (
     clients,
     selectedClient,
     setSelectedClient,
-    cartItems,
+    priceListName: activePriceList?.name ?? null,
+    cartItems: pricedCartItems,
     cartQuantityMap,
     total,
     addToCart,

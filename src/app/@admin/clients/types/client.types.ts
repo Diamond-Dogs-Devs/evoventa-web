@@ -7,6 +7,7 @@ export interface ClientI {
   rfc: string;
   isActive?: boolean;
   createdAt?: string;
+  priceListId?: string | null;
 }
 
 export type ClientFormMode = "create" | "edit";
@@ -18,6 +19,8 @@ export interface ClientFormValues {
   email: string;
   address: string;
   rfc: string;
+  /** Empty string = no list (uses the default one). */
+  priceListId: string;
 }
 
 export type ClientSubmitHandler = (
