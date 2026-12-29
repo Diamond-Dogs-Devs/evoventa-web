@@ -16,6 +16,8 @@ interface InputProps {
   name: string;
   currency: Currency;
   className?: string;
+  /** Hides the label visually (it stays available to screen readers). */
+  hideLabel?: boolean;
 }
 
 const InputAmount: FC<InputProps & InputHTMLAttributes<HTMLInputElement>> = ({
@@ -23,6 +25,7 @@ const InputAmount: FC<InputProps & InputHTMLAttributes<HTMLInputElement>> = ({
   currency = "MX",
   label,
   name,
+  hideLabel = false,
   ...props
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,7 +53,10 @@ const InputAmount: FC<InputProps & InputHTMLAttributes<HTMLInputElement>> = ({
 
   return (
     <div className={`w-full ${className}`}>
-      <label htmlFor={inputId} className={fieldLabelClass}>
+      <label
+        htmlFor={inputId}
+        className={hideLabel ? "sr-only" : fieldLabelClass}
+      >
         {label}
       </label>
 

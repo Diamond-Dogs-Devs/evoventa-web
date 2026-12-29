@@ -22,6 +22,7 @@ import {
 import { ProductFormProps } from "../types/product.types";
 import { usePriceLists } from "@/shared/hooks/usePriceLists";
 import { NewPriceListInline } from "./NewPriceListInline";
+import { PriceListPrices } from "./PriceListPrices";
 import { ProfitHint } from "./ProfitHint";
 import { addProductSchema } from "../schemas/addProduct";
 import {
@@ -139,22 +140,12 @@ export const ProductForm = ({
                 title="Precios por lista"
                 description={
                   extraLists.length > 0
-                    ? "Déjalo vacío para usar el precio de venta en esa lista."
+                    ? "Cada lista puede tener su propio precio. Si lo dejas vacío, se cobra el precio de venta."
                     : "Aún no tienes otras listas de precio."
                 }
               >
                 {extraLists.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {extraLists.map((list) => (
-                      <InputAmount
-                        key={list.id}
-                        label={list.name}
-                        name={`prices.${list.id}`}
-                        currency="MX"
-                        type="number"
-                      />
-                    ))}
-                  </div>
+                  <PriceListPrices lists={extraLists} />
                 )}
                 {isAdmin && (
                   <NewPriceListInline

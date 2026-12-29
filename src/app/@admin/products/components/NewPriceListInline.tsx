@@ -5,7 +5,6 @@ import React, { useState } from "react";
 import { Button, ToastContent } from "@/shared/ui";
 import { useCustomMutation } from "@/shared/api";
 import { useToast } from "@/shared/overlay-manager";
-import { getPriceListErrorMessage } from "@/shared/utils/priceListErrors";
 import { PRICE_LISTS_KEY, PriceListI } from "@/shared/hooks/usePriceLists";
 import { fieldBoxClass, fieldLabelClass } from "@/shared/ui/src/lib/atoms/field/fieldStyles";
 
@@ -28,7 +27,24 @@ export const NewPriceListInline = ({ existingNames, onCreated }: Props) => {
   const { post, loading } = useCustomMutation<PriceListI>({
     url: PRICE_LISTS_KEY,
     mutateKey: PRICE_LISTS_KEY,
-    onError: (err) => setError(getPriceListErrorMessage(err)),
+    onError: (err) => {
+      // The API already answers with the message in Spanish.
+      const message = (
+        err as { response?: { data?: { message?: string | string[] } } }
+      )?.response?.data?.message;
+      open({
+        type: "error",
+        content: (
+          <ToastContent
+            title="Error"
+            subtitle={
+              (Array.isArray(message) ? message[0] : message) ??
+              "No se pudo crear la lista"
+            }
+          />
+        ),
+      });
+    },
   });
 
   const reset = () => {
@@ -56,7 +72,7 @@ export const NewPriceListInline = ({ existingNames, onCreated }: Props) => {
       onCreated?.(created);
       reset();
     } catch {
-      // the error message is set in onError
+      // the error toast is opened in onError
     }
   };
 
@@ -66,6 +82,8 @@ export const NewPriceListInline = ({ existingNames, onCreated }: Props) => {
         type="button"
         variant="border"
         color="primary"
+        size="xs"
+        className="w-full justify-center"
         onClick={() => setEditing(true)}
       >
         + Nueva lista
