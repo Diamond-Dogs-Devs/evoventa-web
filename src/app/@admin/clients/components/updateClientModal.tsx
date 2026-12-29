@@ -18,6 +18,7 @@ export const UpdateClientModal = ({
       email: values.email || "",
       address: values.address || "",
       rfc: values.rfc || "",
+      priceListId: values.priceListId || "",
     }}
     onSubmit={handleUpdateClient}
     close={close}

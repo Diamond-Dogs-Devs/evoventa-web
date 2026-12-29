@@ -72,6 +72,7 @@ export const useClients = () => {
       email: values.email,
       address: values.address,
       rfc: values.rfc,
+      ...(values.priceListId && { priceListId: values.priceListId }),
     });
 
   const handleEditClient = (values: ClientFormValues) =>
@@ -81,6 +82,8 @@ export const useClients = () => {
       email: values.email,
       address: values.address,
       rfc: values.rfc,
+      // null clears the list; the client then uses the default one.
+      priceListId: values.priceListId || null,
     });
 
   const handleDeleteClient = (id: number) => {

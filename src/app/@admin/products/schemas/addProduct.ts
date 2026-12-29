@@ -26,6 +26,17 @@ export const addProductSchema = Yup.object().shape({
     .required('La categoría es requerida')
     .min(3, 'La categoría debe tener al menos 3 caracteres')
     .max(20, 'La categoría no debe exceder los 20 caracteres'),
+  prices: Yup.object().test(
+    'valid-prices',
+    'Los precios por lista deben ser números positivos',
+    (prices) =>
+      Object.values(prices ?? {}).every(
+        (price) =>
+          price === '' ||
+          price == null ||
+          (!Number.isNaN(Number(price)) && Number(price) >= 0),
+      ),
+  ),
   status: Yup.string()
     .required('El estado es requerido')
     .oneOf(

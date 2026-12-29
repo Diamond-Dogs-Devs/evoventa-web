@@ -1,4 +1,5 @@
 import type { FormikValues } from "formik";
+import type { ProductPriceI } from "@/shared/utils/prices";
 
 export interface ProductI {
   id: number;
@@ -14,6 +15,8 @@ export interface ProductI {
   category: string;
   status: string;
   imageUrl: string;
+  /** Price per price list; the default list price is `salePrice`. */
+  prices?: ProductPriceI[];
 }
 
 export type ProductFormMode = "create" | "edit";

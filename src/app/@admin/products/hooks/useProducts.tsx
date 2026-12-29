@@ -9,11 +9,15 @@ import {
 import { useToast } from "@/shared/overlay-manager";
 import { ToastContent } from "@/shared/ui";
 import { usePagination, CLOUDINARY_TYPES } from "@/shared/utils";
+import { usePriceLists } from "@/shared/hooks/usePriceLists";
 import { ProductI } from "../types/product.types";
+import { buildPricesPayload } from "../utils/prices";
 
 export const useProducts = () => {
   const { open } = useToast();
   const { currentPage, pageSize, onPaginationChange } = usePagination();
+  const { extraLists } = usePriceLists();
+  const extraListIds = extraLists.map((list) => list.id);
 
   const productsKey = `/products?page=${currentPage}&limit=${pageSize}`;
 
@@ -109,6 +113,7 @@ export const useProducts = () => {
       status: values.status,
       imageUrl,
       imagePublicId,
+      prices: buildPricesPayload(values, extraListIds),
     });
   };
 
@@ -139,6 +144,7 @@ export const useProducts = () => {
 
       imageUrl,
       imagePublicId,
+      prices: buildPricesPayload(values, extraListIds),
     });
   };
 

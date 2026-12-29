@@ -3,7 +3,8 @@
 import React from "react";
 import { Form, Formik } from "formik";
 
-import { Button, InputFormik } from "@/shared/ui";
+import { Button, InputFormik, SelectFormik } from "@/shared/ui";
+import { usePriceLists } from "@/shared/hooks/usePriceLists";
 import {
   FormSection,
   SidePanelBody,
@@ -26,6 +27,7 @@ export const ClientForm = ({
   close,
 }: ClientFormProps) => {
   const { copy, handleSubmit } = useClientForm({ mode, onSubmit, close });
+  const { defaultList, extraLists } = usePriceLists();
 
   return (
     <Formik<ClientFormValues>
@@ -56,6 +58,28 @@ export const ClientForm = ({
                 <InputFormik label="Teléfono" name="phone" type="tel" />
                 <InputFormik label="Email" name="email" type="email" />
               </div>
+            </FormSection>
+
+            <FormSection
+              title="Lista de precios"
+              description="Define qué precios se le cobran a este cliente en sus ventas."
+            >
+              <SelectFormik
+                label="Lista"
+                name="priceListId"
+                options={[
+                  {
+                    value: "",
+                    label: defaultList
+                      ? `${defaultList.name} (por defecto)`
+                      : "Lista por defecto",
+                  },
+                  ...extraLists.map((list) => ({
+                    value: list.id,
+                    label: list.name,
+                  })),
+                ]}
+              />
             </FormSection>
 
             <FormSection title="Facturación">

@@ -20,6 +20,8 @@ interface CartPanelProps {
   clients: ClientI[];
   selectedClient: ClientI | null;
   onSelectClient: (client: ClientI | null) => void;
+  /** Price list applied to the sale (the client's list or the default one). */
+  priceListName?: string | null;
   total: number;
   onRemove: (productId: number) => void;
   onUpdateQuantity: (productId: number, quantity: number) => void;
@@ -33,6 +35,7 @@ export function CartPanel({
   clients,
   selectedClient,
   onSelectClient,
+  priceListName,
   total,
   onRemove,
   onUpdateQuantity,
@@ -117,6 +120,12 @@ export function CartPanel({
             />
           </Form>
         </Formik>
+
+        {priceListName && (
+          <Heading variant="body" className="text-xs !text-gray-500 mt-1">
+            Lista de precios: {priceListName}
+          </Heading>
+        )}
 
         {!selectedClient && cartItems.length > 0 && (
           <Heading variant="body" className="text-xs !text-amber-600 mt-1">
